@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMS - Hospital Management System</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-light: #e0eafc;
+            --secondary: #004494;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --text: #333;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        aside {
+            width: 250px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        aside header {
+            padding: 2rem 1.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        nav {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 4px solid white;
+        }
+
+        /* Main Content Styles */
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            width: 250px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        h2 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-success { background-color: #166534; }
+        .btn-success:hover { background-color: #14532d; }
+
+        .btn-sm {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger { background-color: #991b1b; }
+        .btn-danger:hover { background-color: #7f1d1d; }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+            color: #666;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef9c3; color: #854d0e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover { color: #333; }
+
+        form .field {
+            margin-bottom: 1rem;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        form input, form select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+    </style>
+</head>
+<body>
+    <aside>
+        <header>Hospital Admin</header>
+        <nav id="sidebar-nav">
+            <a onclick="showModule('patients')" id="nav-patients">Patients</a>
+            <a onclick="showModule('appointments')" id="nav-appointments">Appointments</a>
+            <a onclick="showModule('staff')" id="nav-staff">Medical Staff</a>
+            <a onclick="showModule('pharmacy')" id="nav-pharmacy">Pharmacy Inventory</a>
+            <a onclick="showModule('billing')" id="nav-billing">Billing & Invoices</a>
+            <a onclick="showModule('facility')" id="nav-facility">Facility (Beds)</a>
+            <a onclick="showModule('wards')" id="nav-wards">Hospital Wards</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="header-top">
+            <h2 id="module-title">Patients</h2>
+            <div class="actions">
+                <div class="search-container">
+                    <input type="text" id="search-input" class="search-input" placeholder="Search in all fields...">
+                </div>
+                <button class="btn btn-success" onclick="openAddModal()">+ Add New</button>
+                <button class="btn" id="refresh-btn">Refresh</button>
+            </div>
+        </div>
+
+        <div class="card" id="content-area">
+            <div id="data-container">
+                <p class="loading">Select a module from the sidebar...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Patient</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="add-form">
+                <input type="hidden" id="edit-id" name="edit-id">
+                <div id="form-fields">
+                    <!-- Fields will be injected here -->
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" style="background-color: #666;" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn" id="save-btn">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentModule = 'patients';
+        let allData = []; // Store fetched data for local search
+
+        const config = {
+            patients: {
+                title: 'Patients',
+                endpoint: '/api/patients',
+                columns: ['Name', 'Date of Birth', 'Gender', 'Contact', 'Address', 'Action'],
+                fields: [
+                    { name: 'name', label: 'Full Name', type: 'text', required: true },
+                    { name: 'dob', label: 'Date of Birth (YYYY-MM-DD)', type: 'text', required: true },
+                    { name: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'], required: true },
+                    { name: 'contact', label: 'Contact Number', type: 'text', required: true },
+                    { name: 'address', label: 'Address', type: 'text', required: true }
+                ],
+                renderRow: p => `
+                    <td>${p.name || 'N/A'}</td>
+                    <td>${p.dob || 'N/A'}</td>
+                    <td>${p.gender || 'N/A'}</td>
+                    <td>${p.contact || 'N/A'}</td>
+                    <td>${p.address || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="openEditModal('${p.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${p.id}')">Delete</button>
+                    </td>
+                `
+            },
+            appointments: {
+                title: 'Appointments',
+                endpoint: '/api/appointments',
+                addEndpoint: '/api/appointments/schedule',
+                columns: ['Patient ID', 'Doctor ID', 'Date', 'Status', 'Action'],
+                fields: [
+                    { name: 'patientId', label: 'Patient ID', type: 'text', required: true },
+                    { name: 'doctorId', label: 'Doctor ID', type: 'text', required: true },
+                    { name: 'date', label: 'Date (YYYY-MM-DD HH:MM)', type: 'text', required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Scheduled', 'Confirmed', 'Cancelled', 'Completed'], required: true }
+                ],
+                renderRow: a => `
+                    <td>${a.patientId || 'N/A'}</td>
+                    <td>${a.doctorId || 'N/A'}</td>
+                    <td>${a.date || 'N/A'}</td>
+                    <td><span class="badge ${a.status === 'Scheduled' || a.status === 'Confirmed' ? 'badge-success' : 'badge-warning'}">${a.status || 'Unknown'}</span></td>
+                    <td>
+                        <button class="btn btn-sm" onclick="openEditModal('${a.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${a.id}')">Delete</button>
+                    </td>
+                `
+            },
+            staff: {
+                title: 'Medical Staff',
+                endpoint: '/api/staff',
+                columns: ['Name', 'Role', 'Contact', 'Hire Date', 'Action'],
+                fields: [
+                    { name: 'name', label: 'Full Name', type: 'text', required: true },
+                    { name: 'role', label: 'Role', type: 'text', required: true },
+                    { name: 'contact', label: 'Contact', type: 'text', required: true },
+                    { name: 'hireDate', label: 'Hire Date (YYYY-MM-DD)', type: 'text', required: true }
+                ],
+                renderRow: s => `
+                    <td>${s.name || 'N/A'}</td>
+                    <td>${s.role || 'N/A'}</td>
+                    <td>${s.contact || 'N/A'}</td>
+                    <td>${s.hireDate || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="openEditModal('${s.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${s.id}')">Delete</button>
+                    </td>
+                `
+            },
+            pharmacy: {
+                title: 'Pharmacy Inventory',
+                endpoint: '/api/pharmacy/inventory',
+                columns: ['Medication', 'Stock Level', 'Manufacturer', 'Actions'],
+                fields: [
+                    { name: 'medName', label: 'Medication Name', type: 'text', required: true },
+                    { name: 'stockLevel', label: 'Stock Level', type: 'number', required: true },
+                    { name: 'manufacturer', label: 'Manufacturer', type: 'text', required: true }
+                ],
+                renderRow: m => `
+                    <td>${m.medName || 'N/A'}</td>
+                    <td>${m.stockLevel || 0}</td>
+                    <td>${m.manufacturer || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="updateStock('${m.id}', 10)">+10</button>
+                        <button class="btn btn-sm" onclick="openEditModal('${m.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${m.id}')">Delete</button>
+                    </td>
+                `
+            },
+            billing: {
+                title: 'Billing & Invoices',
+                endpoint: '/api/billing',
+                columns: ['Invoice ID', 'Patient ID', 'Amount', 'Issue Date', 'Status', 'Actions'],
+                fields: [
+                    { name: 'patientId', label: 'Patient ID', type: 'text', required: true },
+                    { name: 'totalAmount', label: 'Total Amount ($)', type: 'number', required: true },
+                    { name: 'issueDate', label: 'Issue Date (YYYY-MM-DD)', type: 'text', required: true },
+                    { name: 'status', label: 'Status', type: 'select', options: ['Unpaid', 'Paid'], required: true }
+                ],
+                renderRow: i => `
+                    <td>${i.id || 'N/A'}</td>
+                    <td>${i.patientId || 'N/A'}</td>
+                    <td>$${i.totalAmount || 0}</td>
+                    <td>${i.issueDate || 'N/A'}</td>
+                    <td><span class="badge ${i.status === 'Paid' ? 'badge-success' : 'badge-warning'}">${i.status || 'Pending'}</span></td>
+                    <td>
+                        ${i.status !== 'Paid' ? `<button class="btn btn-sm" onclick="payInvoice('${i.id}')">Pay</button>` : ''}
+                        <button class="btn btn-sm" onclick="openEditModal('${i.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${i.id}')">Delete</button>
+                    </td>
+                `
+            },
+            facility: {
+                title: 'Facility Management',
+                endpoint: '/api/facility/beds',
+                addEndpoint: '/api/facility/beds',
+                columns: ['Room', 'Bed #', 'Status', 'Actions'],
+                fields: [
+                    { name: 'roomId', label: 'Room ID', type: 'text', required: true },
+                    { name: 'bedNumber', label: 'Bed Number', type: 'number', required: true },
+                    { name: 'isOccupied', label: 'Is Occupied?', type: 'select', options: ['false', 'true'], required: true }
+                ],
+                renderRow: b => {
+                    const isOccupied = b.occupied !== undefined ? b.occupied : b.isOccupied;
+                    return `
+                    <td>${b.id.roomId || 'N/A'}</td>
+                    <td>${b.id.bedNumber || 'N/A'}</td>
+                    <td><span class="badge ${isOccupied ? 'badge-danger' : 'badge-success'}">${isOccupied ? 'Occupied' : 'Available'}</span></td>
+                    <td>
+                        <button class="btn btn-sm ${isOccupied ? 'btn-success' : ''}" onclick="toggleBed('${b.id.roomId}', ${b.id.bedNumber}, ${!isOccupied})">${isOccupied ? 'Free Up (Unoccupy)' : 'Occupy Bed'}</button>
+                        <button class="btn btn-sm" onclick="openEditModal('${b.id.roomId}_${b.id.bedNumber}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteBed('${b.id.roomId}', ${b.id.bedNumber})">Delete</button>
+                    </td>
+                `}
+            },
+            wards: {
+                title: 'Hospital Wards',
+                endpoint: '/api/wards',
+                columns: ['Ward ID', 'Type', 'Available Beds', 'Actions'],
+                fields: [
+                    { name: 'wardType', label: 'Ward Type', type: 'text', required: true },
+                    { name: 'capacity', label: 'Available Beds', type: 'number', required: true }
+                ],
+                renderRow: w => `
+                    <td>${w.id || 'N/A'}</td>
+                    <td>${w.wardType || 'N/A'}</td>
+                    <td>${w.capacity || 0}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="openEditModal('${w.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${w.id}')">Delete</button>
+                    </td>
+                `
+            }
+        };
+
+        async function fetchData() {
+            const module = config[currentModule];
+            const container = document.getElementById('data-container');
+            container.innerHTML = '<p class="loading">Loading data...</p>';
+
+            try {
+                const response = await fetch(module.endpoint);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                allData = await response.json();
+                renderTable(allData);
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = `<p style="color: red;">Error: ${error.message}. Ensure backend is running.</p>`;
+            }
+        }
+
+        function renderTable(data) {
+            const module = config[currentModule];
+            const container = document.getElementById('data-container');
+            
+            if (!data || data.length === 0) {
+                container.innerHTML = `<p>No data found matching your criteria.</p>`;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>${module.columns.map(c => `<th>${c}</th>`).join('')}</tr>
+                    </thead>
+                    <tbody>
+                        ${data.map(item => `<tr>${module.renderRow(item)}</tr>`).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = html;
+        }
+
+        function showModule(moduleId) {
+            currentModule = moduleId;
+            document.getElementById('module-title').innerText = config[moduleId].title;
+            document.getElementById('search-input').value = '';
+            
+            // Update active link
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            const navLink = document.getElementById(`nav-${moduleId}`);
+            if(navLink) navLink.classList.add('active');
+
+            fetchData();
+        }
+
+        // Search logic
+        document.getElementById('search-input').oninput = function(e) {
+            const term = e.target.value.toLowerCase();
+            if (!term) {
+                renderTable(allData);
+                return;
+            }
+
+            const filtered = allData.filter(item => {
+                // Check all values in the object
+                return JSON.stringify(item).toLowerCase().includes(term);
+            });
+            renderTable(filtered);
+        };
+
+        // Modal & Form logic
+        function openAddModal() {
+            const module = config[currentModule];
+            document.getElementById('modal-title').innerText = `Add New ${module.title.slice(0, -1)}`;
+            document.getElementById('edit-id').value = ''; // Reset edit ID
+            renderFormFields();
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function openEditModal(id) {
+            const module = config[currentModule];
+            let item;
+            
+            if (currentModule === 'facility') {
+                const [rId, bNum] = id.split('_');
+                item = allData.find(i => i.id.roomId === rId && i.id.bedNumber == bNum);
+            } else {
+                item = allData.find(i => i.id === id);
+            }
+            
+            if (!item) return;
+
+            document.getElementById('modal-title').innerText = `Edit ${module.title.slice(0, -1)}`;
+            document.getElementById('edit-id').value = id;
+            
+            // Special flat data for facility form
+            const displayData = currentModule === 'facility' ? {
+                roomId: item.id.roomId,
+                bedNumber: item.id.bedNumber,
+                isOccupied: (item.occupied !== undefined ? item.occupied : item.isOccupied).toString()
+            } : item;
+
+            renderFormFields(displayData);
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function renderFormFields(data = null) {
+            const module = config[currentModule];
+            const fieldsContainer = document.getElementById('form-fields');
+            fieldsContainer.innerHTML = '';
+
+            module.fields.forEach(field => {
+                const div = document.createElement('div');
+                div.className = 'field';
+                div.innerHTML = `<label>${field.label}</label>`;
+                
+                const val = data ? data[field.name] : '';
+
+                if (field.type === 'select') {
+                    const select = document.createElement('select');
+                    select.name = field.name;
+                    select.required = field.required;
+                    field.options.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.text = opt;
+                        if (val !== undefined && val.toString() === opt.toString()) o.selected = true;
+                        select.appendChild(o);
+                    });
+                    div.appendChild(select);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = field.type;
+                    input.name = field.name;
+                    input.value = val !== undefined ? val : '';
+                    input.required = field.required;
+                    div.appendChild(input);
+                }
+                fieldsContainer.appendChild(div);
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('add-form').reset();
+            document.getElementById('edit-id').value = '';
+        }
+
+        document.getElementById('add-form').onsubmit = async function(e) {
+            e.preventDefault();
+            const module = config[currentModule];
+            const formData = new FormData(this);
+            const editId = formData.get('edit-id');
+            const payload = {};
+            
+            // Special handling for Facility (Composite ID)
+            if (currentModule === 'facility') {
+                payload.id = {
+                    roomId: formData.get('roomId'),
+                    bedNumber: parseInt(formData.get('bedNumber'))
+                };
+                payload.occupied = formData.get('isOccupied') === 'true';
+            } else {
+                formData.forEach((value, key) => {
+                    if (key === 'edit-id') return;
+                    // Try to parse numbers
+                    const fieldCfg = module.fields.find(f => f.name === key);
+                    if (fieldCfg && fieldCfg.type === 'number') {
+                        payload[key] = parseFloat(value);
+                    } else {
+                        payload[key] = value;
+                    }
+                });
+            }
+
+            let endpoint = module.addEndpoint || module.endpoint;
+            let method = 'POST';
+
+            if (editId) {
+                if (currentModule === 'facility') {
+                    const [rId, bNum] = editId.split('_');
+                    endpoint = `${module.endpoint}/${rId}/${bNum}`;
+                } else {
+                    endpoint = `${module.endpoint}/${editId}`;
+                }
+                method = 'PUT';
+            }
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert('Saved successfully!');
+                    closeModal();
+                    fetchData();
+                } else {
+                    const err = await res.text();
+                    alert('Error: ' + err);
+                }
+            } catch (err) {
+                alert('Network error: ' + err.message);
+            }
+        };
+
+        // Actions
+        async function payInvoice(id) {
+            if (confirm('Mark this invoice as paid?')) {
+                const res = await fetch(`/api/billing/${id}/pay`, { method: 'PUT' });
+                if (res.ok) fetchData();
+            }
+        }
+
+        async function updateStock(id, amount) {
+            const res = await fetch(`/api/pharmacy/inventory/${id}?amount=${amount}`, { method: 'PUT' });
+            if (res.ok) fetchData();
+        }
+
+        async function toggleBed(roomId, bedNum, status) {
+            console.log(`Toggling bed: Room ${roomId}, Bed ${bedNum} to ${status}`);
+            const res = await fetch(`/api/facility/beds/${roomId}/${bedNum}/${status}`, { method: 'PUT' });
+            if (res.ok) {
+                fetchData();
+            } else {
+                const err = await res.text();
+                alert('Error toggling bed: ' + err);
+            }
+        }
+
+        async function deleteEntry(id) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                const module = config[currentModule];
+                const res = await fetch(`${module.endpoint}/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    fetchData();
+                } else {
+                    alert('Error deleting entry');
+                }
+            }
+        }
+
+        async function deleteBed(roomId, bedNum) {
+            if (confirm('Are you sure you want to delete this bed?')) {
+                const res = await fetch(`/api/facility/beds/${roomId}/${bedNum}`, { method: 'DELETE' });
+                if (res.ok) {
+                    fetchData();
+                } else {
+                    alert('Error deleting bed');
+                }
+            }
+        }
+
+        document.getElementById('refresh-btn').onclick = fetchData;
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addModal');
+            if (event.target == modal) closeModal();
+        };
+
+        // Initialize
+        window.onload = () => showModule('patients');
+    </script>
+</body>
+</html>

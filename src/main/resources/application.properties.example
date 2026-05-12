@@ -1,0 +1,9 @@
+# MongoDB Atlas Connection String Template
+# Replace <username> and <password> with your MongoDB Atlas credentials
+# Replace <cluster-url> with your cluster URL
+spring.data.mongodb.uri=mongodb+srv://<username>:<password>@<cluster-url>/hospital_db?retryWrites=true&w=majority&appName=demo
+
+spring.data.mongodb.database=hospital_db
+
+# Additional MongoDB settings (optional, but can help with connection issues)
+spring.data.mongodb.auto-index-creation=true
